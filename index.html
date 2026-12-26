@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101216"><title>FACEIT Compare — CS2 Player Analytics</title>
+<style>
+:root{--bg:#0d0f12;--panel:#171a20;--line:#2b3039;--orange:#ff5500;--txt:#f5f6f7;--muted:#9aa3ae;--green:#66df9a}
+*{box-sizing:border-box}body{margin:0;color:var(--txt);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -10%,#282d36 0,#0d0f12 58%)}
+header{height:70px;padding:0 clamp(16px,5vw,70px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0d0f12dd;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
+.logo{font-size:20px;font-weight:950;letter-spacing:1px}.logo b{color:var(--orange)}.topnote{font-size:11px;letter-spacing:1.5px;color:var(--muted)}
+main{max-width:1000px;margin:48px auto;padding:0 18px}.hero{text-align:center;margin-bottom:28px}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--orange);font-weight:900}.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.03;margin:13px 0;font-weight:950}.hero h1 span{color:var(--orange)}.hero p{color:var(--muted);max-width:600px;margin:0 auto;line-height:1.6}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field label{display:block;color:var(--muted);font-size:11px;letter-spacing:1px;font-weight:800;margin:0 0 8px}.field input{width:100%;padding:14px;background:#0d1014;border:1px solid #343b46;border-radius:9px;color:white;font:inherit;outline:none}.field input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff55001c}.actions{grid-column:1/-1;display:flex;gap:10px}.btn{border:0;border-radius:9px;padding:14px 18px;font:inherit;font-weight:900;cursor:pointer}.primary{background:var(--orange);color:white;flex:1}.primary:disabled{opacity:.55;cursor:wait}.secondary{background:#282e37;color:#dce1e8}.message{margin-top:12px;color:#ffb08a;font-size:13px;line-height:1.5;display:none}.subnote{grid-column:1/-1;font-size:11px;color:#737e8b;line-height:1.5}
+.results{margin-top:22px;display:none}.playercards{display:grid;grid-template-columns:1fr 1fr;gap:14px}.player{display:flex;align-items:center;gap:13px;padding:19px;background:linear-gradient(130deg,#1d222a,#15181e);border:1px solid var(--line);border-radius:14px;min-width:0}.avatar{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#343a43;flex-shrink:0}.pname{font-weight:900;overflow-wrap:anywhere}.plevel{color:var(--muted);font-size:12px;margin-top:4px}.elo{margin-left:auto;text-align:right;font-size:clamp(18px,3vw,24px);font-weight:950;color:var(--orange);white-space:nowrap}.elo small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px}
+.statbox{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.stathead,.statrow{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);align-items:center;padding:15px 20px;gap:8px}.stathead{background:#20252d;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1.3px}.stathead span:last-child,.right{text-align:right}.statrow{border-top:1px solid var(--line)}.left,.right{font-weight:850;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.center{text-align:center;color:var(--muted);font-size:12px}.winner{color:var(--green)}.draw{color:var(--muted)}.profilelink{color:var(--muted);text-decoration:none;font-size:11px}.profilelink:hover{color:var(--orange)}footer{text-align:center;color:#697482;font-size:11px;line-height:1.6;margin:30px 0 45px}
+@media(max-width:620px){main{margin:30px auto}.formgrid,.playercards{grid-template-columns:1fr}.actions{flex-direction:column}.stathead,.statrow{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);padding:13px 11px}.player{padding:14px}.avatar{width:45px;height:45px}.topnote{font-size:9px}}
+</style></head>
+<body>
+<header><div class="logo">FACEIT<b>COMPARE</b></div><div class="topnote">CS2 PLAYER ANALYTICS</div></header>
+<main>
+<section class="hero"><div class="eyebrow">PLAYER VS PLAYER</div><h1>СРАВНИ <span>ИГРОКОВ</span></h1><p>Введи два FACEIT-ника и сравни их настоящую статистику CS2. Данные загружаются через FACEIT Data API.</p></section>
+<section class="panel">
+<div class="formgrid">
+<div class="field"><label>ИГРОК 1 — FACEIT NICKNAME</label><input id="nick1" maxlength="40" autocomplete="off" placeholder="Например: s1mple"></div>
+<div class="field"><label>ИГРОК 2 — FACEIT NICKNAME</label><input id="nick2" maxlength="40" autocomplete="off" placeholder="Например: donk"></div>
+<div class="actions"><button class="btn primary" id="compareBtn" onclick="comparePlayers()">СРАВНИТЬ ИГРОКОВ ↗</button><button class="btn secondary" onclick="resetForm()">Сбросить</button></div>
+<div class="subnote">Сравнение основано на публичной статистике FACEIT. Некоторые поля могут отсутствовать в профиле — тогда будет показано «—».</div>
+</div><div class="message" id="message" role="status"></div>
+</section>
+<section class="results" id="results">
+<div class="playercards" id="players"></div>
+<div class="statbox"><div class="stathead"><span>ИГРОК 1</span><span style="text-align:center">МЕТРИКА</span><span>ИГРОК 2</span></div><div id="rows"></div></div>
+</section>
+<footer>FAN-MADE COMMUNITY TOOL • НЕ ОФИЦИАЛЬНЫЙ САЙТ FACEIT<br>Использует публичные данные FACEIT Data API.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function getStat(stats, candidates){for(const k of candidates){if(stats[k]!==undefined&&stats[k]!==null&&stats[k]!=="" )return stats[k]}return null}
+function num(v){if(v===null)return null;let n=Number(String(v).replace("%","").replace(",","."));return Number.isFinite(n)?n:null}
+function format(v,suffix=""){if(v===null||v===undefined||v==="")return "—";return `${v}${suffix}`}
+function renderPlayer(p){let img=p.avatar?`<img class="avatar" src="${p.avatar}" alt="">`:`<div class="avatar"></div>`;return `<article class="player">${img}<div style="min-width:0"><div class="pname">${escapeHtml(p.nickname)}</div><div class="plevel">CS2 • ${p.level?`Level ${p.level}`:"FACEIT"} ${p.country?`• ${escapeHtml(p.country.toUpperCase())}`:""}</div><a class="profilelink" href="${escapeAttr(p.faceit_url||"#")}" target="_blank" rel="noopener">Открыть профиль ↗</a></div><div class="elo">${p.elo??"—"}<small>ELO</small></div></article>`}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(s){return escapeHtml(s)}
+function buildRows(a,b){
+ const s1=a.stats||{},s2=b.stats||{};
+ const defs=[
+ ["Matches",["Matches"],"integer"],["Wins",["Wins"],"integer"],["Win Rate",["Win Rate %","Win Rate"],"percent"],
+ ["K/D Ratio",["Average K/D Ratio","K/D Ratio"],"decimal"],["Headshots",["Average Headshots %","Headshots %","Headshots"],"percent"],
+ ["Average Kills",["Average Kills"],"decimal"],["Average Deaths",["Average Deaths"],"decimal"],["Average Assists",["Average Assists"],"decimal"]
+ ];
+ return defs.map(([label,keys,type])=>{
+  let x=getStat(s1,keys),y=getStat(s2,keys),nx=num(x),ny=num(y);
+  let sx=x===null?"—":format(x,type==="percent"&&!String(x).includes("%")?"%":"");
+  let sy=y===null?"—":format(y,type==="percent"&&!String(y).includes("%")?"%":"");
+  let cx=nx===null? "":nx>ny?"winner":nx===ny?"draw":"",cy=ny===null?"":ny>nx?"winner":nx===ny?"draw":"";
+  return `<div class="statrow"><span class="left ${cx}">${escapeHtml(sx)}</span><span class="center">${label}</span><span class="right ${cy}">${escapeHtml(sy)}</span></div>`;
+ }).join("");
+}
+async function comparePlayers(){
+ const n1=$("nick1").value.trim(),n2=$("nick2").value.trim();const msg=$("message"),btn=$("compareBtn");
+ msg.style.display="none";$("results").style.display="none";
+ if(!n1||!n2){msg.textContent="Введи оба ника FACEIT.";msg.style.display="block";return}
+ if(n1.toLowerCase()===n2.toLowerCase()){msg.textContent="Нужно ввести два разных ника.";msg.style.display="block";return}
+ btn.disabled=true;btn.textContent="ЗАГРУЖАЮ СТАТИСТИКУ…";
+ try{
+  const res=await fetch(`/api/compare?nick1=${encodeURIComponent(n1)}&nick2=${encodeURIComponent(n2)}`);
+  const data=await res.json();if(!res.ok)throw new Error(data.error||"Ошибка загрузки");
+  const [a,b]=data.players;$("players").innerHTML=renderPlayer(a)+renderPlayer(b);$("rows").innerHTML=buildRows(a,b);
+  $("results").style.display="block";$("results").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){msg.textContent=e.message+" Если это ошибка сервера, проверь FACEIT API key в настройках хостинга.";msg.style.display="block"}
+ finally{btn.disabled=false;btn.textContent="СРАВНИТЬ ИГРОКОВ ↗"}
+}
+function resetForm(){$("nick1").value="";$("nick2").value="";$("results").style.display="none";$("message").style.display="none"}
+$("nick1").addEventListener("keydown",e=>{if(e.key==="Enter")comparePlayers()});$("nick2").addEventListener("keydown",e=>{if(e.key==="Enter")comparePlayers()});
+</script></body></html>

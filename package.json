@@ -1,0 +1,13 @@
+{
+  "name": "faceit-compare",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compare CS2 FACEIT players by nickname using the FACEIT Data API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
